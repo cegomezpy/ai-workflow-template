@@ -1,0 +1,13 @@
+---
+description: "Show incoming changes, then pull with rebase"
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git log:*), Bash(git diff:*)
+---
+
+Update the current branch from its upstream with a rebase, without merge commits.
+
+1. Run `git status --short`. If the tree is dirty, ask whether to stash (`git stash push -u`) or stop.
+2. Run `git fetch origin`.
+3. Show the incoming work: `git log --oneline --stat HEAD..@{u}` and `git diff --stat HEAD...@{u}`, summarized in bullets. If nothing is incoming, say so and stop.
+4. Run `git pull --rebase`. On conflicts, list the files (`git diff --name-only --diff-filter=U`) and explain each one. Resolve it if the intent is clear, otherwise ask. Continue with `git rebase --continue`, or offer `git rebase --abort`.
+5. Pop the stash if one was made.
+6. Show `git log --oneline -n 10` and `git status -sb`.

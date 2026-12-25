@@ -1,0 +1,275 @@
+_min_copier_version: "9.19.0"
+_subdirectory: template
+_exclude:
+  - "{% if claude_md_location == 'root' %}/.claude/CLAUDE.md{% else %}/CLAUDE.md{% endif %}"
+  - "{% if not use_precommit %}/.pre-commit-config.yaml{% endif %}"
+  - "{% if not use_precommit %}/.workflow{% endif %}"
+  - "{% if 'react' not in technologies %}/.workflow/run_eslint.py{% endif %}"
+  - "__pycache__"
+_message_after_copy: |
+  Listo. Siguientes pasos, dentro de la carpeta del proyecto:
+    1. git init -b {{ base_branch }}   (si todavía no es un repositorio)
+    2. openspec init --tools claude --scope project
+  {%- if use_precommit %}
+    3. uvx pre-commit install
+  {%- endif %}
+
+# --- Proyecto ---
+project_name:
+  type: str
+  help: Nombre del proyecto
+  validator: "{% if not project_name.strip() %}Escribe un nombre{% endif %}"
+
+project_description:
+  type: str
+  help: ¿Qué hace el proyecto? (una frase, opcional)
+  default: ""
+
+technologies:
+  type: str
+  multiselect: true
+  help: Tecnologías (espacio para marcar, enter para seguir)
+  choices:
+    Django / DRF: django
+    React + TypeScript: react
+    Python + uv: python
+    C++ / CMake: cpp
+    Otra: other
+  default: []
+
+other_technologies:
+  type: str
+  help: ¿Qué otras tecnologías?
+  default: ""
+  when: "{{ 'other' in technologies }}"
+
+backend_dir:
+  type: str
+  help: Carpeta del backend Django
+  default: "{% if 'react' in technologies %}backend{% else %}.{% endif %}"
+  when: "{{ 'django' in technologies }}"
+  validator: >-
+    {% if not backend_dir or '\\' in backend_dir or backend_dir.startswith(('/', './')) or backend_dir.endswith('/') %}
+    Escribe una ruta relativa con /, sin ./ al inicio ni / al final (o un punto para la raíz)
+    {% endif %}
+
+frontend_dir:
+  type: str
+  help: Carpeta del frontend React
+  default: "{% if 'django' in technologies %}frontend{% else %}.{% endif %}"
+  when: "{{ 'react' in technologies }}"
+  validator: >-
+    {% if not frontend_dir or '\\' in frontend_dir or frontend_dir.startswith(('/', './')) or frontend_dir.endswith('/') %}
+    Escribe una ruta relativa con /, sin ./ al inicio ni / al final (o un punto para la raíz)
+    {% endif %}
+
+architecture:
+  type: str
+  help: Arquitectura
+  choices:
+    Simple: simple
+    Hexagonal / DDD: hexagonal
+  default: simple
+
+# --- Flujo de trabajo ---
+response_language:
+  type: str
+  help: ¿En qué idioma te responde Claude?
+  choices:
+    Español: Spanish
+    Inglés: English
+  default: Spanish
+
+tdd:
+  type: str
+  help: TDD
+  choices:
+    Estricto, en todo el código: strict
+    Solo en la lógica de negocio: business_logic
+  default: strict
+
+code_review:
+  type: str
+  help: Code review de Superpowers
+  choices:
+    Siempre, antes de archivar un change: before_archive
+    Solo cuando lo pidas: on_request
+  default: before_archive
+
+trivial_fixes_skip_openspec:
+  type: bool
+  help: ¿Los arreglos triviales pueden saltarse OpenSpec?
+  default: true
+
+commit_policy:
+  type: str
+  help: ¿Cuándo puede hacer commits Claude?
+  choices:
+    Libremente, en la rama del change: free_on_change_branch
+    Siempre preguntando antes: always_ask
+  default: free_on_change_branch
+
+base_branch:
+  type: str
+  help: Rama base (main, develop...)
+  default: main
+  validator: "{% if not base_branch.strip() %}Escribe una rama{% endif %}"
+
+use_precommit:
+  type: bool
+  help: ¿Comprobar commits y archivos con pre-commit?
+  default: true
+
+claude_md_location:
+  type: str
+  help: ¿Dónde va CLAUDE.md?
+  choices:
+    En la raíz: root
+    En .claude/: dot_claude
+  default: root
+
+# --- Convenciones ---
+use_recommended_conventions:
+  type: bool
+  help: ¿Usar las convenciones recomendadas? (Conventional Commits, nombres habituales, todo en inglés)
+  default: true
+
+file_naming_python:
+  type: str
+  help: Nombres de archivos Python
+  choices: &naming
+    snake_case: snake_case
+    kebab-case: kebab-case
+    PascalCase: PascalCase
+    camelCase: camelCase
+    Otro (expresión regular): custom
+  default: snake_case
+  when: "{{ not use_recommended_conventions and ('django' in technologies or 'python' in technologies) }}"
+
+file_naming_python_regex:
+  type: str
+  help: Expresión regular para archivos Python (sin extensión)
+  default: ""
+  when: "{{ not use_recommended_conventions and file_naming_python == 'custom' }}"
+  validator: >-
+    {% if not use_recommended_conventions and file_naming_python == 'custom' and not file_naming_python_regex.strip() %}
+    Escribe la expresión regular
+    {% endif %}
+
+file_naming_react:
+  type: str
+  help: Nombres de archivos React / TypeScript
+  choices: *naming
+  default: kebab-case
+  when: "{{ not use_recommended_conventions and 'react' in technologies }}"
+
+file_naming_react_regex:
+  type: str
+  help: Expresión regular para archivos React (sin extensión)
+  default: ""
+  when: "{{ not use_recommended_conventions and file_naming_react == 'custom' }}"
+  validator: >-
+    {% if not use_recommended_conventions and file_naming_react == 'custom' and not file_naming_react_regex.strip() %}
+    Escribe la expresión regular
+    {% endif %}
+
+file_naming_cpp:
+  type: str
+  help: Nombres de archivos C++
+  choices: *naming
+  default: snake_case
+  when: "{{ not use_recommended_conventions and 'cpp' in technologies }}"
+
+file_naming_cpp_regex:
+  type: str
+  help: Expresión regular para archivos C++ (sin extensión)
+  default: ""
+  when: "{{ not use_recommended_conventions and file_naming_cpp == 'custom' }}"
+  validator: >-
+    {% if not use_recommended_conventions and file_naming_cpp == 'custom' and not file_naming_cpp_regex.strip() %}
+    Escribe la expresión regular
+    {% endif %}
+
+commit_style:
+  type: str
+  help: Formato de los commits
+  choices:
+    "Conventional Commits (feat: add login)": conventional
+    "Con ticket (ABC-123: add login)": ticket
+    Libre: free
+    Formato propio: custom
+  default: conventional
+  when: "{{ not use_recommended_conventions }}"
+
+commit_format:
+  type: str
+  help: Describe tu formato de commit, con un ejemplo
+  default: ""
+  when: "{{ not use_recommended_conventions and commit_style == 'custom' }}"
+  validator: >-
+    {% if not use_recommended_conventions and commit_style == 'custom' and not commit_format.strip() %}
+    Describe el formato
+    {% endif %}
+
+commit_regex:
+  type: str
+  help: Expresión regular para la primera línea del commit (vacía = no comprobar)
+  default: ""
+  when: "{{ not use_recommended_conventions and commit_style == 'custom' }}"
+
+commit_language:
+  type: str
+  help: Idioma de los commits
+  choices: &languages
+    Inglés: English
+    Español: Spanish
+  default: English
+  when: "{{ not use_recommended_conventions }}"
+
+code_language:
+  type: str
+  help: Idioma del código y los comentarios
+  choices: *languages
+  default: English
+  when: "{{ not use_recommended_conventions }}"
+
+docs_language:
+  type: str
+  help: Idioma de los specs y la documentación
+  choices: *languages
+  default: English
+  when: "{{ not use_recommended_conventions }}"
+
+branch_style:
+  type: str
+  help: Nombres de ramas
+  choices:
+    feat/nombre: feat/name
+    feature/nombre: feature/name
+    Con ticket (ABC-123-nombre): ticket
+    Formato propio: custom
+  default: feat/name
+  when: "{{ not use_recommended_conventions }}"
+
+branch_format:
+  type: str
+  help: Describe tu formato de rama, con un ejemplo
+  default: ""
+  when: "{{ not use_recommended_conventions and branch_style == 'custom' }}"
+  validator: >-
+    {% if not use_recommended_conventions and branch_style == 'custom' and not branch_format.strip() %}
+    Describe el formato
+    {% endif %}
+
+test_naming:
+  type: str
+  help: Nombres de tests (vacío = lo habitual en cada tecnología)
+  default: ""
+  when: "{{ not use_recommended_conventions }}"
+
+other_conventions:
+  type: str
+  multiline: true
+  help: Otras convenciones (texto libre, opcional)
+  default: ""
+  when: "{{ not use_recommended_conventions }}"

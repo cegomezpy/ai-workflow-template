@@ -1,0 +1,16 @@
+---
+description: "Rebase the branch onto the target, verify it, and merge it"
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git log:*), Bash(git diff:*), Bash(git branch:*), Bash(git show:*)
+---
+
+Merge the current branch into a target (default `{{ base_branch }}`). Running this command is the user's explicit approval to merge into the target, but **not** to push; pushing needs `/git:push`.
+
+Optional target branch: $ARGUMENTS
+
+1. Stop if the current branch is the target or the tree is dirty. If there is a remote, update the target first: `git switch <target>`, `git pull --rebase`, and switch back to the branch.
+2. Show what will be merged (`git log --oneline <target>..HEAD`, `git diff --stat <target>...HEAD`) and what the target gained meanwhile (`git log --oneline HEAD..<target>`).
+3. Rebase the branch onto the target: `git rebase <target>`. Resolve conflicts as in `/git:pull`. If the branch had already been pushed, tell the user that it will need `--force-with-lease`.
+4. Run the test and lint commands in CLAUDE.md{% if use_precommit %} and `uvx pre-commit run --from-ref <target> --to-ref HEAD`{% endif %} again. Do not merge if anything fails; report the output.
+5. Switch to the target and run `git merge --no-ff <branch> -m "merge: <branch> into <target>"`.
+6. Show `git show --stat HEAD` and `git log --oneline --graph -n 10`.
+7. Do not delete the branch and do not push. Offer both as next steps.

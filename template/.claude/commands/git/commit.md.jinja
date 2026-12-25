@@ -1,0 +1,23 @@
+---
+description: "Show the changes, then commit them with the project's message format"
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git branch:*), Bash(git add:*)
+---
+
+Commit the current work, showing exactly what goes into the commit.
+
+1. Run `git branch --show-current`. If it is `{{ base_branch }}`, stop and tell the user to create a branch first (see Git in CLAUDE.md).
+2. Run `git status --short` and `git diff HEAD --stat`. Present the files grouped by area.
+3. Read `git diff HEAD` and summarize what changed and why in a few bullets. If something should not be committed (`.env`, credentials, debug leftovers), stop and say so.
+4. Stage the relevant files by name, never `git add -A` blindly. If the changes mix unrelated concerns, propose several commits.
+5. Write the message in {{ commit_language }}.
+{%- if commit_style == 'conventional' %} Format: Conventional Commits, such as `feat: add login`. Imperative, lowercase after the colon, no trailing period, first line up to 72 characters.
+{%- elif commit_style == 'ticket' %} Format: `ABC-123: add login`. Take the ticket from the branch name; if it is not there, ask.
+{%- elif commit_style == 'custom' %} Format: {{ commit_format or 'the first line matches `' ~ commit_regex ~ '`' }}.
+{%- else %} Keep the first line short and descriptive.
+{%- endif %} The body explains the why. End with the attribution line required by the session.
+6. {% if commit_policy == 'always_ask' %}Show the message and the file list, and wait for the user's approval. Then commit.{% else %}Commit.{% endif %} Never use `--no-verify`.
+{%- if use_precommit %} If a pre-commit hook fails or reformats files, fix, re-stage and commit again.
+{%- endif %}
+7. Show the result with `git show --stat --format='%h %s%n%n%b' HEAD`.
+
+Optional hint for the message: $ARGUMENTS

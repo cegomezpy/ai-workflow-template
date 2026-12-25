@@ -1,0 +1,12 @@
+---
+description: "Show what will be pushed, then push the current branch"
+allowed-tools: Bash(git status:*), Bash(git fetch:*), Bash(git log:*), Bash(git diff:*), Bash(git branch:*), Bash(git rev-parse:*)
+---
+
+Push the current branch. Running this command is the user's explicit approval to push it.
+
+1. Run `git branch --show-current` and `git status --short`. Warn if there are uncommitted changes, because they are not pushed.
+2. Run `git fetch origin`. Find the upstream with `git rev-parse --abbrev-ref @{u}`; if there is none, the push uses `-u origin <branch>`.
+3. Show the outgoing work: `git log --oneline @{u}..HEAD` (or `origin/{{ base_branch }}..HEAD` without an upstream) and `git diff --stat` over the same range, summarized in bullets.
+4. If the remote has commits that are not local (`git log HEAD..@{u}`), stop and suggest `/git:pull`. Never force-push on your own. If a rebase made it necessary, ask the user and use only `--force-with-lease`.
+5. Push, then confirm with `git status -sb`.

@@ -1,0 +1,27 @@
+{%- set naming = {
+  'snake_case': '[a-z0-9]+(_[a-z0-9]+)*',
+  'kebab-case': '[a-z0-9]+(-[a-z0-9]+)*',
+  'PascalCase': '[A-Z][A-Za-z0-9]*',
+  'camelCase': '[a-z][A-Za-z0-9]*',
+} -%}
+{%- set commits = {
+  'conventional': '^(?=.{1,72}$)(feat|fix|refactor|chore|docs|test|perf|ci|build|style|revert|merge)(\\([a-z0-9/_-]+\\))?!?: [^A-Z\\s].*[^.]$',
+  'ticket': '^[A-Z][A-Z0-9]+-\\d+: \\S.*$',
+  'free': '',
+  'custom': commit_regex,
+} -%}
+{%- set files = {} -%}
+{%- if 'django' in technologies or 'python' in technologies -%}
+  {%- set _ = files.update({'.py': naming.get(file_naming_python, file_naming_python_regex)}) -%}
+{%- endif -%}
+{%- if 'react' in technologies -%}
+  {%- for extension in ['.ts', '.tsx', '.js', '.jsx', '.css'] -%}
+    {%- set _ = files.update({extension: naming.get(file_naming_react, file_naming_react_regex)}) -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if 'cpp' in technologies -%}
+  {%- for extension in ['.cpp', '.cc', '.h', '.hpp'] -%}
+    {%- set _ = files.update({extension: naming.get(file_naming_cpp, file_naming_cpp_regex)}) -%}
+  {%- endfor -%}
+{%- endif -%}
+{{ {'commit_pattern': commits[commit_style], 'file_name_patterns': files} | to_nice_json }}

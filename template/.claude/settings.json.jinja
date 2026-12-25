@@ -1,0 +1,26 @@
+{%- set secrets = ['.env', '.env.local', '.env.development', '.env.production', '*service_account*.json', '*.pem', '*.key'] -%}
+{%- set denied = ['git commit *--no-verify*', 'git commit -n *', 'git push *--no-verify*'] -%}
+{%- set asked = ['git push *', 'git merge *'] + (['git commit *'] if commit_policy == 'always_ask' else []) -%}
+{
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true
+  },
+  "permissions": {
+    "ask": [
+{%- for command in asked %}
+      "Bash({{ command }})",
+      "PowerShell({{ command }})"{{ ',' if not loop.last }}
+{%- endfor %}
+    ],
+    "deny": [
+{%- for secret in secrets %}
+      "Read(./{{ secret }})",
+      "Read(**/{{ secret }})",
+{%- endfor %}
+{%- for command in denied %}
+      "Bash({{ command }})",
+      "PowerShell({{ command }})"{{ ',' if not loop.last }}
+{%- endfor %}
+    ]
+  }
+}

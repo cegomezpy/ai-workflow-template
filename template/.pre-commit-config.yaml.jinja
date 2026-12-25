@@ -1,0 +1,64 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+        exclude: (^|/)tsconfig.*\.json$
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+
+  # Conventions chosen for this project: .workflow/conventions.json
+  - repo: local
+    hooks:
+      - id: commit-message
+        name: commit message format
+        entry: python .workflow/check_conventions.py commit-msg
+        language: python
+        stages: [commit-msg]
+      - id: file-names
+        name: names of new files
+        entry: python .workflow/check_conventions.py file-names
+        language: python
+        stages: [pre-commit]
+        pass_filenames: false
+        always_run: true
+{%- if 'django' in technologies or 'python' in technologies %}
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        exclude: ^[.]workflow/
+      - id: ruff-format
+        exclude: ^[.]workflow/
+{%- endif %}
+{%- if 'cpp' in technologies %}
+
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.8
+    hooks:
+      - id: clang-format
+        types_or: [c, c++]
+{%- endif %}
+{%- if 'react' in technologies %}
+
+  # Runs the ESLint installed in the project. Skipped if it has no ESLint config.
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint
+        entry: python .workflow/run_eslint.py
+        args: [{{ frontend_dir | tojson }}]
+        language: python
+        require_serial: true
+        verbose: true
+        files: {{ ('^' ~ ('' if frontend_dir == '.' else (frontend_dir | regex_escape) ~ '/') ~ '.*\\.(ts|tsx|js|jsx)$') | tojson }}
+{%- endif %}

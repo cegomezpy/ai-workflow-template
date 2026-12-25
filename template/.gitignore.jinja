@@ -1,0 +1,53 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*service_account*.json
+*.pem
+*.key
+
+# Claude Code: personal settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+{%- if 'django' in technologies or 'python' in technologies %}
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+{%- endif %}
+{%- if 'django' in technologies %}
+
+# Django
+*.sqlite3
+media/
+staticfiles/
+{%- endif %}
+{%- if 'react' in technologies %}
+
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+{%- endif %}
+{%- if 'cpp' in technologies %}
+
+# C++
+build/
+cmake-build-*/
+CMakeUserPresets.json
+{%- endif %}
+
+# OS and logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

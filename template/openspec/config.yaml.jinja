@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Project: {{ project_name }}
+  {%- if project_description %}
+  {{ project_description | trim | indent(2) }}
+  {%- endif %}
+  {%- set names = {'django': 'Django / DRF', 'react': 'React + TypeScript', 'python': 'Python + uv', 'cpp': 'C++ / CMake', 'other': other_technologies or 'other'} %}
+  {%- if technologies %}
+  Technologies: {% for technology in technologies %}{{ names[technology] }}{{ ', ' if not loop.last }}{% endfor %}
+  {%- endif %}
+  Write OpenSpec artifacts in {{ docs_language }}.
+  {%- if docs_language != 'English' %}
+  Keep the OpenSpec section headings and the words SHALL and MUST in English: `openspec validate` needs them.
+  {%- endif %}
+  Specs and plans live only in OpenSpec. Superpowers is used only to
+  implement, verify and review. CLAUDE.md has the full workflow.
+
+operations:
+  apply:
+    guidance:
+{%- if tdd == 'strict' %}
+      - Use superpowers:test-driven-development for each task (failing test first)
+{%- else %}
+      - Use superpowers:test-driven-development for business logic; other code needs tests, in any order
+{%- endif %}
+      - Run superpowers:verification-before-completion before checking off a task
+{%- if code_review == 'before_archive' %}
+  archive:
+    guidance:
+      - Run superpowers:requesting-code-review and fix the important findings before archiving
+{%- endif %}
