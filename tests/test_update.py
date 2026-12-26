@@ -36,6 +36,7 @@ def project(tmp_path, versioned_template):
         data={"project_name": "demo", "technologies": ["python"]},
         defaults=True,
         quiet=True,
+        skip_tasks=True,
     )
     git(folder, "init", "-b", "main")
     append(folder / "CLAUDE.md", "MY OWN RULE")
@@ -55,7 +56,7 @@ def release_new_rule(template):
 
 
 def assert_updates_cleanly(project):
-    copier.run_update(project, defaults=True, overwrite=True, quiet=True)
+    copier.run_update(project, defaults=True, overwrite=True, quiet=True, unsafe=True)
     updated = (project / "CLAUDE.md").read_text("utf-8")
     assert "MY OWN RULE" in updated and "NEW TEMPLATE RULE" in updated
     assert "<<<<<<<" not in updated

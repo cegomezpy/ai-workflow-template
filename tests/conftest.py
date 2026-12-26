@@ -12,7 +12,7 @@ def template_source(tmp_path_factory):
     """Copy the template without its git history, so Copier does not clone it."""
     source = tmp_path_factory.mktemp("source")
     shutil.copy(REPO / "copier.yml", source)
-    for folder in ("includes", "template"):
+    for folder in ("includes", "scripts", "template"):
         shutil.copytree(REPO / folder, source / folder)
     return source
 
@@ -29,6 +29,7 @@ def render(tmp_path, template_source):
             data={"project_name": "demo", **answers},
             defaults=True,
             quiet=True,
+            skip_tasks=True,
         )
         return destination
 

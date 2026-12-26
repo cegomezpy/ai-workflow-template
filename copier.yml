@@ -3,16 +3,21 @@ _subdirectory: template
 _exclude:
   - "{% if claude_md_location == 'root' %}/.claude/CLAUDE.md{% else %}/CLAUDE.md{% endif %}"
   - "{% if not use_precommit %}/.pre-commit-config.yaml{% endif %}"
-  - "{% if not use_precommit %}/.workflow{% endif %}"
-  - "{% if 'react' not in technologies %}/.workflow/run_eslint.py{% endif %}"
+  - "{% if not use_precommit %}/.workflow/check_conventions.py{% endif %}"
+  - "{% if not use_precommit %}/.workflow/conventions.json{% endif %}"
+  - "{% if commit_policy == 'always_ask' %}/.workflow/run_changes.py{% endif %}"
+  - "{% if commit_policy == 'always_ask' %}/.claude/skills{% endif %}"
+  - "{% if 'react' not in technologies or not use_precommit %}/.workflow/run_eslint.py{% endif %}"
   - "__pycache__"
-_message_after_copy: |
-  Listo. Siguientes pasos, dentro de la carpeta del proyecto:
-    1. git init -b {{ base_branch }}   (si todavía no es un repositorio)
-    2. openspec init --tools claude --scope project
-  {%- if use_precommit %}
-    3. uvx pre-commit install
-  {%- endif %}
+_tasks:
+  # Only for new projects. It needs --trust; --skip-tasks leaves it out.
+  - command:
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/scripts/setup_project.py"
+      - "{{ base_branch }}"
+      - "{% if commit_style == 'conventional' %}chore: {% endif %}{% if commit_language == 'Spanish' %}configurar el flujo de trabajo{% else %}set up the workflow{% endif %}"
+      - "{% if use_precommit %}--pre-commit{% endif %}"
+    when: "{{ _copier_operation == 'copy' }}"
 
 # --- Proyecto ---
 project_name:

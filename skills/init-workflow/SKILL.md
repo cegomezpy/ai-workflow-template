@@ -18,7 +18,7 @@ Speak the user's language. Do the steps in order.
 
 If anything is missing, say how to install it and stop. If the project is not a git repository, offer `git init`. If `git status --short` is not empty, warn that the changes will mix, and ask whether to continue.
 
-If `.copier-answers.yml` exists, the project was already set up. Say that `uvx copier update --defaults` brings template improvements, and continue only if the user wants to merge again. Use its answers in step 2.
+If `.copier-answers.yml` exists, the project was already set up. Say that `uvx copier update --trust --defaults` brings template improvements, and continue only if the user wants to merge again. Use its answers in step 2.
 
 ## 2. Work out the answers
 
@@ -45,7 +45,7 @@ Show the answers in one table, each with its evidence. Ask only about those with
 Write the answers as YAML to a temporary file, outside the project, and run:
 
 ```
-uvx copier copy --defaults --data-file <answers.yml> <source> <temporary folder>
+uvx copier copy --skip-tasks --defaults --data-file <answers.yml> <source> <temporary folder>
 ```
 
 ## 4. Show the plan and wait
@@ -67,6 +67,7 @@ End your turn here. Write to the project only after the user approves this table
 | `.gitignore` | Append only the missing lines |
 | `.pre-commit-config.yaml` | Make `default_install_hook_types` contain `pre-commit` and `commit-msg`; without it, commit messages are never checked. Add only the missing hooks. Keep existing versions and arguments. Skip a hook that duplicates an existing one under another id, such as `ruff` and `ruff-check` |
 | `.claude/commands/git/*` | Keep the user's; add only the missing commands |
+| `.claude/skills/run-changes` | Copy as rendered; leave the other skills alone |
 | `.workflow/*`, `.copier-answers.yml` | Copy as rendered |
 
 Files that do not exist are copied as rendered. Drop from `CLAUDE.md` the technology lines that the project's own instructions already cover. Fill in each `TODO(init-workflow)` with what you found in the project. Existing source files are never renamed.

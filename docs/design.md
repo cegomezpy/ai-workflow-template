@@ -1,6 +1,6 @@
 # Diseño: template de flujo OpenSpec + Superpowers
 
-Fecha: 2026-12-24. Estado: aprobado (v2: Copier, preguntas y convenciones).
+Fecha: 2026-12-24. Estado: aprobado (v3: un solo comando y `/run-changes`).
 
 ## Objetivo
 Preparar cualquier proyecto, nuevo o ya empezado, para trabajar así: **OpenSpec planifica** (explorar, specs, diseño, tareas) y **Superpowers ejecuta** (TDD, debugging, verificación, review). El usuario elige tecnologías, opciones del flujo y convenciones.
@@ -21,6 +21,7 @@ template/                     CLAUDE.md, openspec/config.yaml, .claude/settings.
                               .claude/commands/git/, .pre-commit-config.yaml, .gitignore
   (bloques por tecnología)    Django/DRF, React + TS, Python + uv, C++/CMake
 skills/init-workflow/SKILL.md combina el template en proyectos ya empezados
+scripts/setup_project.py       deja listo un proyecto nuevo (lo ejecuta Copier)
 install.ps1                   instala el skill en ~/.claude/skills/
 tests/                        genera combinaciones y comprueba el resultado
 README.md
@@ -65,7 +66,22 @@ Las convenciones de nombres dentro del código (variables, clases) siguen el est
 - Las de texto libre son instrucciones para Claude, no se comprueban.
 
 ## Proyecto nuevo
-`copier copy` con este repo como origen, responder, y después `openspec init --tools claude --scope project` si no hay skills instalados. Las respuestas quedan en `.copier-answers.yml`.
+Un solo comando: `copier copy --trust`. Después de las preguntas, Copier ejecuta `scripts/setup_project.py`: `git init`, `openspec init`, primer commit y hooks. Las respuestas quedan en `.copier-answers.yml`.
+
+- Si falla un paso, explica cuáles faltan y termina con 0, porque Copier borra el proyecto cuando una tarea falla.
+- No toca git si la carpeta ya tenía archivos o está dentro de un repositorio.
+- Los hooks se instalan después del primer commit, porque el formato elegido puede exigir un ticket.
+- No se repite en `copier update`, y `/init-workflow` lo omite con `--skip-tasks`.
+- **Descartado:** un comando propio instalable. Es más corto, pero hay que instalarlo y mantenerlo en cada máquina.
+
+## Ejecutar los changes pendientes: `/run-changes`
+El skill propone orden, ramas y modelo, espera la aprobación y lanza `.workflow/run_changes.py`, que abre una sesión `claude -p` nueva por change.
+
+- **En cadena (elegido):** cada rama sale de la anterior. Un change puede apoyarse en otro y no hay conflictos entre ellos; se auditan en orden y un fallo detiene los siguientes. **Descartado:** ramas independientes desde la rama base.
+- **Un script lleva la cadena, no Claude:** el orden, las ramas y las comprobaciones son siempre iguales. No se fía de lo que dice la sesión: mira rama, commits, tareas y `openspec validate`.
+- **Permisos:** `--permission-mode auto --permission-prompts none`. Las reglas `ask` (`push`, `merge`) se deniegan. No se usa `bypassPermissions`.
+- **No se incluye** si cada commit necesita aprobación, porque la cadena no podría avanzar.
+- **La auditoría es del usuario:** archivar, push y merge esperan su visto bueno.
 
 ## Proyecto ya empezado: `/init-workflow`
 1. Comprueba git, Copier, OpenSpec y Superpowers. Si falta algo, lo dice y se detiene.

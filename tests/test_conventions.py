@@ -160,7 +160,7 @@ def test_react_only_adds_eslint(render):
 def test_no_precommit(render):
     project = render(use_precommit=False)
     assert not (project / ".pre-commit-config.yaml").exists()
-    assert not (project / ".workflow").exists()
+    assert not (project / ".workflow/check_conventions.py").exists()
 
 
 @pytest.mark.slow

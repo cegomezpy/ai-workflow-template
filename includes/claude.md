@@ -45,6 +45,9 @@ Hexagonal (ports and adapters). The domain has no dependencies on frameworks or 
 | Implement | `/openspec-apply-change` with `superpowers:test-driven-development` {% if tdd == 'strict' %}for every task{% else %}for business logic; other code needs tests, in any order{% endif %} |
 | Bugs during implementation | `superpowers:systematic-debugging` |
 | Before saying "done" | `superpowers:verification-before-completion` |
+{%- if commit_policy != 'always_ask' %}
+| Implement all pending changes unattended | `/run-changes`, started only by the user |
+{%- endif %}
 {%- if code_review == 'before_archive' %}
 | Before archiving | `superpowers:requesting-code-review` |
 {%- endif %}

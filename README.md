@@ -7,6 +7,7 @@ Prepara un proyecto, nuevo o ya empezado, para trabajar con Claude Code así:
 | Explorar una idea | `/openspec-explore` |
 | Propuesta, specs, diseño y tareas | `/openspec-propose` |
 | Implementar | `/openspec-apply-change` + TDD de Superpowers |
+| Implementar varios changes sin supervisión | `/run-changes` |
 | Verificar y revisar | Superpowers |
 | Cerrar | `/openspec-archive-change` |
 
@@ -21,17 +22,12 @@ Solo configura el flujo. No crea código, Docker ni CI.
 ## Proyecto nuevo
 
 ```
-uvx copier copy gh:cegomezpy/ai-workflow-template mi-proyecto
-cd mi-proyecto
-git init -b main
-openspec init --tools claude --scope project
-uvx pre-commit install
-git add -A
-git commit -m "chore: set up the workflow"
+uvx copier copy --trust gh:cegomezpy/ai-workflow-template mi-proyecto
 ```
 
-Cambia `main` por la rama base que hayas elegido.
-`pre-commit install` solo hace falta si elegiste pre-commit. La primera vez que hagas un commit tardará unos minutos, porque descarga los hooks.
+Responde las preguntas y abre Claude Code en `mi-proyecto`. El comando ya crea el repositorio con la rama que elijas (`main` por defecto), instala los skills de OpenSpec, hace el primer commit e instala los hooks de pre-commit. La primera vez tarda unos minutos, porque los descarga.
+
+`--trust` permite que el template ejecute esos pasos, que están en `scripts/setup_project.py`. Si falla alguno, te dice qué comandos faltan. Si la carpeta ya tenía archivos o está dentro de un repositorio, solo crea los archivos del template y no toca git.
 
 ## Proyecto ya empezado
 
@@ -51,6 +47,23 @@ Después abre Claude Code en tu proyecto y ejecuta:
 
 Claude deduce las respuestas de tu código y del historial de git, te enseña qué va a cambiar y espera tu aprobación. Conserva tus reglas, permisos y specs, y no hace commits.
 
+## Ejecutar todos los changes pendientes
+
+Cuando tengas varios changes planificados y con commit hecho:
+
+```
+/run-changes sonnet
+```
+
+1. Claude te enseña el orden, las ramas y las tareas, y espera tu aprobación.
+2. Implementa cada change en una sesión nueva con el modelo que indiques, siguiendo `CLAUDE.md`: TDD, verificación y review. Cada rama sale de la anterior.
+3. Si un change no se puede terminar, la cadena se detiene ahí. Se comprueba en el repositorio: tareas completas, todo con commit y specs válidos.
+4. Al final te guía en la auditoría, change por change. Nada se archiva, ni se hace push o merge, sin tu aprobación.
+
+Los informes quedan en `.workflow/runs/`, fuera de git. No edites la carpeta mientras se ejecuta.
+
+Las sesiones usan el modo `auto` de Claude Code: editan, ejecutan comandos y hacen commits sin preguntar, y lo que necesitaría tu permiso se deniega. Los bloqueos reducen el riesgo, pero no cubren todas las variantes de un comando. Por eso el skill no se incluye si eliges aprobar cada commit.
+
 ## Qué puedes elegir
 
 - **Proyecto:** tecnologías (Django/DRF, React + TypeScript, Python + uv, C++/CMake, otra) y arquitectura.
@@ -64,7 +77,7 @@ Con pre-commit, los commits con formato incorrecto y los archivos nuevos mal nom
 Con todo guardado en git, dentro del proyecto:
 
 ```
-uvx copier update --defaults
+uvx copier update --trust --defaults
 ```
 
 Conserva tus cambios. Si algo choca, lo marca como un conflicto de git. Copier busca el template en la dirección guardada en `.copier-answers.yml`.
