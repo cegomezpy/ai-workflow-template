@@ -1,37 +1,39 @@
-# Template de flujo: OpenSpec planifica, Superpowers ejecuta
+# Workflow template: OpenSpec plans, Superpowers builds
 
-Prepara un proyecto, nuevo o ya empezado, para trabajar con Claude Code así:
+[Leer en español](README.es.md)
 
-| Fase | Qué se usa |
+Sets up a new or existing project to work with Claude Code like this:
+
+| Phase | What you use |
 |---|---|
-| Explorar una idea | `/openspec-explore` |
-| Propuesta, specs, diseño y tareas | `/openspec-propose` |
-| Implementar | `/openspec-apply-change` + TDD de Superpowers |
-| Implementar varios changes sin supervisión | `/run-changes` |
-| Verificar y revisar | Superpowers |
-| Cerrar | `/openspec-archive-change` |
+| Explore an idea | `/openspec-explore` |
+| Proposal, specs, design and tasks | `/openspec-propose` |
+| Implement | `/openspec-apply-change` + Superpowers TDD |
+| Implement several changes unattended | `/run-changes` |
+| Verify and review | Superpowers |
+| Close | `/openspec-archive-change` |
 
-Solo configura el flujo. No crea código, Docker ni CI.
+It only sets up the workflow. It does not create code, Docker files or CI.
 
-## Requisitos
+## Requirements
 
-- [uv](https://docs.astral.sh/uv/), git y Node.js
+- [uv](https://docs.astral.sh/uv/), git and Node.js
 - OpenSpec 2.x: `npm install -g @fission-ai/openspec`
-- Superpowers en Claude Code: `/plugin install superpowers@claude-plugins-official`
+- Superpowers in Claude Code: `/plugin install superpowers@claude-plugins-official`
 
-## Proyecto nuevo
+## New project
 
 ```
-uvx copier copy --trust gh:cegomezpy/ai-workflow-template mi-proyecto
+uvx copier copy --trust gh:cegomezpy/ai-workflow-template my-project
 ```
 
-Responde las preguntas y abre Claude Code en `mi-proyecto`. El comando ya crea el repositorio con la rama que elijas (`main` por defecto), instala los skills de OpenSpec, hace el primer commit e instala los hooks de pre-commit. La primera vez tarda unos minutos, porque los descarga.
+Answer the questions and open Claude Code in `my-project`. The command already creates the repository with the branch you choose (`main` by default), installs the OpenSpec skills, makes the first commit and installs the pre-commit hooks. The first run takes a few minutes because it downloads the hooks.
 
-`--trust` permite que el template ejecute esos pasos, que están en `scripts/setup_project.py`. Si falla alguno, te dice qué comandos faltan. Si la carpeta ya tenía archivos o está dentro de un repositorio, solo crea los archivos del template y no toca git.
+`--trust` lets the template run those steps, which are in `scripts/setup_project.py`. If one fails, it tells you which commands are left to run. If the folder already had files or is inside a repository, it only creates the template's files and does not touch git.
 
-## Proyecto ya empezado
+## Existing project
 
-Instala el skill una vez por máquina (Windows):
+Install the skill once per machine (Windows):
 
 ```
 git clone https://github.com/cegomezpy/ai-workflow-template.git
@@ -39,64 +41,64 @@ cd ai-workflow-template
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-Después abre Claude Code en tu proyecto y ejecuta:
+Then open Claude Code in your project and run:
 
 ```
 /init-workflow
 ```
 
-Claude deduce las respuestas de tu código y del historial de git, te enseña qué va a cambiar y espera tu aprobación. Conserva tus reglas, permisos y specs, y no hace commits.
+Claude works out the answers from your code and git history, shows you what will change and waits for your approval. It keeps your rules, permissions and specs, and makes no commits.
 
-## Ejecutar todos los changes pendientes
+## Run all pending changes
 
-Cuando tengas varios changes planificados y con commit hecho:
+When you have several changes planned and committed:
 
 ```
 /run-changes sonnet
 ```
 
-1. Claude te enseña el orden, las ramas y las tareas, y espera tu aprobación.
-2. Implementa cada change en una sesión nueva con el modelo que indiques, siguiendo `CLAUDE.md`: TDD, verificación y review. Cada rama sale de la anterior.
-3. Si un change no se puede terminar, la cadena se detiene ahí. Se comprueba en el repositorio: tareas completas, todo con commit y specs válidos.
-4. Al final te guía en la auditoría, change por change. Nada se archiva, ni se hace push o merge, sin tu aprobación.
+1. Claude shows you the order, branches and tasks, and waits for your approval.
+2. It implements each change in a new session with the model you choose, following `CLAUDE.md`: TDD, verification and review. Each branch starts from the previous one.
+3. If a change cannot be finished, the chain stops there. This is checked in the repository: all tasks complete, everything committed and valid specs.
+4. At the end it guides you through the audit, change by change. Nothing is archived, pushed or merged without your approval.
 
-Los informes quedan en `.workflow/runs/`, fuera de git. No edites la carpeta mientras se ejecuta.
+Reports are saved in `.workflow/runs/`, outside git. Do not edit the folder while it runs.
 
-Las sesiones usan el modo `auto` de Claude Code: editan, ejecutan comandos y hacen commits sin preguntar, y lo que necesitaría tu permiso se deniega. Los bloqueos reducen el riesgo, pero no cubren todas las variantes de un comando. Por eso el skill no se incluye si eliges aprobar cada commit.
+The sessions use Claude Code's `auto` mode: they edit, run commands and commit without asking, and anything that would need your permission is denied. The blocks reduce the risk but do not cover every variant of a command. That is why the skill is left out if you choose to approve every commit.
 
-## Qué puedes elegir
+## What you can choose
 
-- **Proyecto:** tecnologías (Django/DRF, React + TypeScript, Python + uv, C++/CMake, otra) y arquitectura.
-- **Flujo:** idioma de las respuestas, TDD, code review, arreglos triviales, commits, rama base y pre-commit.
-- **Convenciones:** nombres de archivos por tecnología, formato e idioma de los commits, ramas, idioma del código y de los specs, nombres de tests y texto libre.
+- **Project:** technologies (Django/DRF, React + TypeScript, Python + uv, C++/CMake, other) and architecture.
+- **Workflow:** response language, TDD, code review, trivial fixes, commits, base branch and pre-commit.
+- **Conventions:** file names per technology, commit format and language, branches, language of code and specs, test names and free text.
 
-Con pre-commit, los commits con formato incorrecto y los archivos nuevos mal nombrados se rechazan. Se aceptan siempre los nombres que imponen las herramientas, como `vite.config.ts` o `__init__.py`. En React también se ejecuta el ESLint de tu proyecto; si no tiene configuración, se omite. Las reglas están en `.workflow/conventions.json`. El resto de convenciones son instrucciones para Claude.
+With pre-commit, badly formatted commit messages and badly named new files are rejected. Names that tools require, such as `vite.config.ts` or `__init__.py`, are always accepted. In React projects your own ESLint also runs; without a configuration, it is skipped. The rules are in `.workflow/conventions.json`. The other conventions are instructions for Claude.
 
-## Llevar mejoras del template a un proyecto
+## Bring template improvements to a project
 
-Con todo guardado en git, dentro del proyecto:
+With everything saved in git, inside the project:
 
 ```
 uvx copier update --trust --defaults
 ```
 
-Conserva tus cambios. Si algo choca, lo marca como un conflicto de git. Copier busca el template en la dirección guardada en `.copier-answers.yml`.
+It keeps your changes. Anything that clashes is marked as a git conflict. Copier looks for the template at the address saved in `.copier-answers.yml`.
 
-`copier update` toma la última etiqueta de versión. Para publicar una mejora: haz commit, crea una etiqueta y súbelas, por ejemplo `git tag v0.2.0` y `git push origin main v0.2.0`.
+`copier update` takes the latest version tag. To publish an improvement, commit, create a tag and push both, for example `git tag v0.2.0` and `git push origin main v0.2.0`.
 
-## Añadir una tecnología
+## Add a technology
 
-1. Añádela a `technologies` en `copier.yml`.
-2. Crea `includes/tech/<nombre>.md` con sus convenciones y comandos de test y lint.
-3. Añade su nombre en `template/openspec/config.yaml.jinja` y, si los necesita, sus entradas en `.gitignore.jinja`, `.pre-commit-config.yaml.jinja` y `.workflow/conventions.json.jinja`.
-4. Añade su comando de test a `tests/test_claude_md.py` y ejecuta `uv run pytest`.
+1. Add it to `technologies` in `copier.yml`.
+2. Create `includes/tech/<name>.md` with its conventions and its test and lint commands.
+3. Add its name to `template/openspec/config.yaml.jinja` and, if needed, its entries to `.gitignore.jinja`, `.pre-commit-config.yaml.jinja` and `.workflow/conventions.json.jinja`.
+4. Add its test command to `tests/test_claude_md.py` and run `uv run pytest`.
 
-## Desarrollo
+## Development
 
-`uv run pytest` ejecuta todo. `uv run pytest -m "not slow"` omite la prueba que instala los hooks. El diseño está en `docs/design.md`.
+`uv run pytest` runs everything. `uv run pytest -m "not slow"` skips the test that installs the hooks. The design is in `docs/design.md`.
 
-Para probar cambios sin publicarlos, usa la ruta absoluta de tu copia en lugar de `gh:cegomezpy/ai-workflow-template`, o `install.ps1 -Source .` para el skill.
+To try changes without publishing them, use the absolute path of your copy instead of `gh:cegomezpy/ai-workflow-template`, or `install.ps1 -Source .` for the skill.
 
-## Licencia
+## License
 
 [MIT](LICENSE)
